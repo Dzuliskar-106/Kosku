@@ -1,0 +1,8 @@
+{
+  "appId": "com.kostrack.hub",
+  "appName": "KosTrack Hub",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
