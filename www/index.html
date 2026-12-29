@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KosTrack Hub — Keuangan, Stok & Rutinitas Kosan</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <style>
     :root {
       --bg: #0a0f1c;
@@ -28,8 +29,182 @@
       color: var(--text);
       min-height: 100vh;
       padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
     }
 
+    /* ===== SPLASH SCREEN / ANIMASI INTRO ===== */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 42%, #102542 0%, #070b14 68%, #04070d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(0, 242, 255, 0.65);
+      box-shadow: 0 0 14px var(--cyan);
+      animation: floatUp linear infinite;
+      bottom: -20px;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.9; }
+      80% { opacity: 0.6; }
+      100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+    }
+
+    .logo-stage {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 24px;
+      animation: logoPopIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes logoPopIn {
+      0% { opacity: 0; transform: scale(0.55) translateY(28px) rotate(-6deg); filter: blur(8px); }
+      65% { opacity: 1; transform: scale(1.05) translateY(-6px) rotate(1deg); filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(0); }
+    }
+
+    .logo-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 38px;
+      border: 2px solid transparent;
+      border-top-color: var(--cyan);
+      border-right-color: rgba(0, 242, 255, 0.35);
+      animation: spinSlow 3.6s linear infinite;
+      box-shadow: 0 0 28px rgba(0, 242, 255, 0.25);
+    }
+    .logo-ring-2 {
+      position: absolute;
+      inset: -24px;
+      border-radius: 46px;
+      border: 1.5px solid transparent;
+      border-bottom-color: rgba(0, 242, 255, 0.55);
+      border-left-color: rgba(0, 242, 255, 0.2);
+      animation: spinReverse 5s linear infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+
+    .logo-glow {
+      position: absolute;
+      inset: 8px;
+      border-radius: 28px;
+      background: radial-gradient(circle, rgba(0,242,255,0.45), transparent 70%);
+      filter: blur(18px);
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .splash-logo-img {
+      position: relative;
+      z-index: 2;
+      width: 132px;
+      height: 132px;
+      border-radius: 28px;
+      object-fit: cover;
+      border: 2px solid rgba(0, 242, 255, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 26px rgba(0, 242, 255, 0.35);
+      animation: floatGentle 3s ease-in-out infinite;
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .splash-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin: 0;
+      background: linear-gradient(90deg, #ffffff 0%, #00f2ff 50%, #7beeff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: textFadeUp 0.7s ease 0.35s forwards;
+    }
+    .splash-sub {
+      margin: 6px 0 26px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: textFadeUp 0.7s ease 0.55s forwards;
+    }
+    @keyframes textFadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .splash-progress-wrap {
+      width: 210px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 1px solid rgba(0, 242, 255, 0.18);
+      opacity: 0;
+      animation: textFadeUp 0.5s ease 0.65s forwards;
+    }
+    .splash-progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00a8ff, #00f2ff, #a3fbff);
+      box-shadow: 0 0 12px var(--cyan);
+      transition: width 0.2s ease;
+    }
+    .splash-status {
+      margin-top: 10px;
+      font-size: 11px;
+      color: rgba(143, 163, 196, 0.85);
+      opacity: 0;
+      animation: textFadeUp 0.5s ease 0.75s forwards;
+    }
+
+    /* Animasi masuk halus untuk konten utama */
+    #appShell {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #appShell.ready {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== UI UTAMA ===== */
     header {
       position: sticky;
       top: 0;
@@ -46,11 +221,14 @@
 
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      display: grid; place-items: center;
-      background: var(--cyan-soft); border: 1px solid var(--cyan);
-      color: var(--cyan); font-weight: 800;
+      width: 38px; height: 38px; border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 242, 255, 0.6);
+      box-shadow: 0 0 12px rgba(0, 242, 255, 0.25);
+      flex-shrink: 0;
+      background: #0d1629;
     }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand h1 { margin: 0; font-size: 16px; }
     .brand small { color: var(--muted); font-size: 11px; }
 
@@ -74,8 +252,12 @@
     button.danger { border-color: rgba(255,77,109,0.5); color: #ff8ca0; }
 
     main { max-width: 1060px; margin: 0 auto; padding: 16px; }
-    .tab { display: none; }
+    .tab { display: none; animation: tabIn 0.28s ease; }
     .tab.active { display: block; }
+    @keyframes tabIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
     .card {
@@ -172,6 +354,24 @@
   </style>
 </head>
 <body>
+  <!-- SPLASH SCREEN -->
+  <div id="splashScreen">
+    <div class="splash-particles" id="splashParticles"></div>
+    <div class="logo-stage">
+      <div class="logo-glow"></div>
+      <div class="logo-ring"></div>
+      <div class="logo-ring-2"></div>
+      <img src="logo.png" alt="KosTrack Hub Logo" class="splash-logo-img" onerror="this.style.display='none'" />
+    </div>
+    <h2 class="splash-title">KosTrack Hub</h2>
+    <p class="splash-sub">Keuangan • Stok • Rutinitas</p>
+    <div class="splash-progress-wrap">
+      <div id="splashBar" class="splash-progress-bar"></div>
+    </div>
+    <div id="splashStatus" class="splash-status">Memuat ruang kosan...</div>
+  </div>
+
+  <!-- PIN LOCK -->
   <div id="lockScreen" class="lock-screen">
     <div class="lock-box">
       <h3>Kunci PIN KosTrack</h3>
@@ -181,176 +381,222 @@
     </div>
   </div>
 
-  <header>
-    <div class="brand">
-      <div class="brand-icon">KT</div>
-      <div>
-        <h1>KosTrack Hub</h1>
-        <small>Keuangan • Stok • Rutinitas</small>
+  <!-- MAIN APP -->
+  <div id="appShell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="logo.png" alt="Logo" />
+        </div>
+        <div>
+          <h1>KosTrack Hub</h1>
+          <small>Keuangan • Stok • Rutinitas</small>
+        </div>
       </div>
-    </div>
-    <div class="actions">
-      <button id="soundBtn" onclick="toggleSound()">Suara: ON</button>
-      <button onclick="togglePrivacy()">Privasi</button>
-      <button onclick="exportJSON()">Backup JSON</button>
-    </div>
-  </header>
+      <div class="actions">
+        <button id="soundBtn" onclick="toggleSound()">Suara: ON</button>
+        <button onclick="togglePrivacy()">Privasi</button>
+        <button onclick="exportJSON()">Backup JSON</button>
+      </div>
+    </header>
 
-  <main>
-    <div id="backupBanner" class="banner" style="display:none;">
-      <div class="muted" id="backupText">Sudah waktunya download backup JSON ke folder Backup_KosTrack.</div>
-      <button class="primary" onclick="exportJSON()">Download Sekarang</button>
-    </div>
+    <main>
+      <div id="backupBanner" class="banner" style="display:none;">
+        <div class="muted" id="backupText">Sudah waktunya download backup JSON ke folder Backup_KosTrack.</div>
+        <button class="primary" onclick="exportJSON()">Download Sekarang</button>
+      </div>
 
-    <!-- DASHBOARD -->
-    <section id="tab-dash" class="tab active">
-      <div class="grid">
+      <!-- DASHBOARD -->
+      <section id="tab-dash" class="tab active">
+        <div class="grid">
+          <div class="card">
+            <div class="muted">Saldo Saat Ini</div>
+            <div id="kpiSaldo" class="kpi">Rp 0</div>
+            <div id="kpiCashflow" class="muted">Masuk: Rp 0 • Keluar: Rp 0</div>
+          </div>
+          <div class="card">
+            <div class="muted">Item Stok Menipis</div>
+            <div id="kpiLow" class="kpi">0</div>
+            <div class="muted">Perlu restock segera</div>
+          </div>
+          <div class="card">
+            <div class="muted">Waktu Rutinitas Hari Ini</div>
+            <div id="kpiTime" class="kpi">0m</div>
+            <div class="muted">Istirahat, main, scroll</div>
+          </div>
+        </div>
+
         <div class="card">
-          <div class="muted">Saldo Saat Ini</div>
-          <div id="kpiSaldo" class="kpi">Rp 0</div>
-          <div id="kpiCashflow" class="muted">Masuk: Rp 0 • Keluar: Rp 0</div>
+          <h3>Snapshot Auto-Backup Internal</h3>
+          <div class="muted" style="margin-bottom:8px;">Menyimpan otomatis 5 cadangan terakhir di memori browser.</div>
+          <div id="snapshotList"></div>
         </div>
+      </section>
+
+      <!-- KEUANGAN -->
+      <section id="tab-finance" class="tab">
         <div class="card">
-          <div class="muted">Item Stok Menipis</div>
-          <div id="kpiLow" class="kpi">0</div>
-          <div class="muted">Perlu restock segera</div>
+          <h3>Tambah Transaksi</h3>
+          <div class="row">
+            <select id="finType">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+            <input id="finTitle" placeholder="Contoh: Makan siang / Gaji" />
+            <input id="finCat" placeholder="Kategori (Makan, Kos, Token)" />
+            <input id="finAmount" type="number" min="0" placeholder="Nominal (Rp)" />
+            <button class="primary" onclick="addFinance()">Simpan</button>
+          </div>
         </div>
+
         <div class="card">
-          <div class="muted">Waktu Rutinitas Hari Ini</div>
-          <div id="kpiTime" class="kpi">0m</div>
-          <div class="muted">Istirahat, main, scroll</div>
+          <h3>Riwayat Keuangan</h3>
+          <div class="row" style="margin-bottom:10px;">
+            <input id="finSearch" placeholder="Cari transaksi..." oninput="renderFinance()" />
+            <select id="finFilter" onchange="renderFinance()">
+              <option value="all">Semua</option>
+              <option value="income">Pemasukan</option>
+              <option value="expense">Pengeluaran</option>
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Nominal</th><th>Aksi</th></tr></thead>
+            <tbody id="finTable"></tbody>
+          </table>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <h3>Snapshot Auto-Backup Internal</h3>
-        <div class="muted" style="margin-bottom:8px;">Menyimpan otomatis 5 cadangan terakhir di memori browser.</div>
-        <div id="snapshotList"></div>
-      </div>
-    </section>
-
-    <!-- KEUANGAN -->
-    <section id="tab-finance" class="tab">
-      <div class="card">
-        <h3>Tambah Transaksi</h3>
-        <div class="row">
-          <select id="finType">
-            <option value="expense">Pengeluaran</option>
-            <option value="income">Pemasukan</option>
-          </select>
-          <input id="finTitle" placeholder="Contoh: Makan siang / Gaji" />
-          <input id="finCat" placeholder="Kategori (Makan, Kos, Token)" />
-          <input id="finAmount" type="number" min="0" placeholder="Nominal (Rp)" />
-          <button class="primary" onclick="addFinance()">Simpan</button>
+      <!-- INVENTARIS -->
+      <section id="tab-stock" class="tab">
+        <div class="card">
+          <h3>Tambah Barang Baru</h3>
+          <div class="row">
+            <input id="itemName" placeholder="Nama barang (Beras, Sabun)" />
+            <input id="itemUnit" placeholder="Satuan (kg, pcs, botol)" value="pcs" />
+            <input id="itemQty" type="number" min="0" placeholder="Stok awal" value="0" />
+            <input id="itemMin" type="number" min="0" placeholder="Batas min" value="2" />
+            <input id="itemPrice" type="number" min="0" placeholder="Harga beli (Rp)" value="0" />
+            <label class="muted" style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">
+              <input id="itemAutoExp" type="checkbox" checked style="min-height:auto;width:auto;" /> Auto-catat pengeluaran
+            </label>
+            <button class="primary" onclick="addItem()">Tambah</button>
+          </div>
         </div>
-      </div>
 
-      <div class="card">
-        <h3>Riwayat Keuangan</h3>
-        <div class="row" style="margin-bottom:10px;">
-          <input id="finSearch" placeholder="Cari transaksi..." oninput="renderFinance()" />
-          <select id="finFilter" onchange="renderFinance()">
-            <option value="all">Semua</option>
-            <option value="income">Pemasukan</option>
-            <option value="expense">Pengeluaran</option>
-          </select>
+        <div class="card">
+          <h3>Daftar Stok Kosan</h3>
+          <input id="stockSearch" placeholder="Cari barang..." oninput="renderStock()" style="width:100%;margin-bottom:10px;" />
+          <table>
+            <thead><tr><th>Barang</th><th>Stok</th><th>Min</th><th>Status</th><th>Mutasi Cepat</th></tr></thead>
+            <tbody id="stockTable"></tbody>
+          </table>
         </div>
-        <table>
-          <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Nominal</th><th>Aksi</th></tr></thead>
-          <tbody id="finTable"></tbody>
-        </table>
-      </div>
-    </section>
 
-    <!-- INVENTARIS -->
-    <section id="tab-stock" class="tab">
-      <div class="card">
-        <h3>Tambah Barang Baru</h3>
-        <div class="row">
-          <input id="itemName" placeholder="Nama barang (Beras, Sabun)" />
-          <input id="itemUnit" placeholder="Satuan (kg, pcs, botol)" value="pcs" />
-          <input id="itemQty" type="number" min="0" placeholder="Stok awal" value="0" />
-          <input id="itemMin" type="number" min="0" placeholder="Batas min" value="2" />
-          <input id="itemPrice" type="number" min="0" placeholder="Harga beli (Rp)" value="0" />
-          <label class="muted" style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">
-            <input id="itemAutoExp" type="checkbox" checked style="min-height:auto;width:auto;" /> Auto-catat pengeluaran
-          </label>
-          <button class="primary" onclick="addItem()">Tambah</button>
+        <div class="card">
+          <h3>Laporan Mutasi Barang</h3>
+          <table>
+            <thead><tr><th>Waktu</th><th>Barang</th><th>Jenis</th><th>Jumlah</th><th>Biaya</th></tr></thead>
+            <tbody id="mutTable"></tbody>
+          </table>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <h3>Daftar Stok Kosan</h3>
-        <input id="stockSearch" placeholder="Cari barang..." oninput="renderStock()" style="width:100%;margin-bottom:10px;" />
-        <table>
-          <thead><tr><th>Barang</th><th>Stok</th><th>Min</th><th>Status</th><th>Mutasi Cepat</th></tr></thead>
-          <tbody id="stockTable"></tbody>
-        </table>
-      </div>
-
-      <div class="card">
-        <h3>Laporan Mutasi Barang</h3>
-        <table>
-          <thead><tr><th>Waktu</th><th>Barang</th><th>Jenis</th><th>Jumlah</th><th>Biaya</th></tr></thead>
-          <tbody id="mutTable"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- WAKTU -->
-    <section id="tab-time" class="tab">
-      <div class="card">
-        <h3>Stopwatch Rutinitas</h3>
-        <div class="row">
-          <select id="timeCat">
-            <option value="Istirahat">Istirahat</option>
-            <option value="Main Game">Main Game</option>
-            <option value="Scroll HP">Scroll HP</option>
-            <option value="Belajar / Ngoding">Belajar / Ngoding</option>
-          </select>
-          <button class="primary" onclick="startTimer()">Mulai</button>
-          <button onclick="stopTimer()">Stop & Simpan</button>
+      <!-- WAKTU -->
+      <section id="tab-time" class="tab">
+        <div class="card">
+          <h3>Stopwatch Rutinitas</h3>
+          <div class="row">
+            <select id="timeCat">
+              <option value="Istirahat">Istirahat</option>
+              <option value="Main Game">Main Game</option>
+              <option value="Scroll HP">Scroll HP</option>
+              <option value="Belajar / Ngoding">Belajar / Ngoding</option>
+            </select>
+            <button class="primary" onclick="startTimer()">Mulai</button>
+            <button onclick="stopTimer()">Stop & Simpan</button>
+          </div>
+          <div id="timerDisplay" class="kpi" style="margin-top:10px;">00:00:00</div>
         </div>
-        <div id="timerDisplay" class="kpi" style="margin-top:10px;">00:00:00</div>
-      </div>
 
-      <div class="card">
-        <h3>Log Waktu</h3>
-        <table>
-          <thead><tr><th>Tanggal</th><th>Kategori</th><th>Durasi</th></tr></thead>
-          <tbody id="timeTable"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- PENGATURAN & BACKUP -->
-    <section id="tab-settings" class="tab">
-      <div class="card">
-        <h3>Keamanan PIN & Portabilitas</h3>
-        <div class="row">
-          <input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="Set PIN 4 digit (kosongkan untuk hapus)" />
-          <button class="primary" onclick="savePin()">Simpan PIN</button>
+        <div class="card">
+          <h3>Log Waktu</h3>
+          <table>
+            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Durasi</th></tr></thead>
+            <tbody id="timeTable"></tbody>
+          </table>
         </div>
-        <div class="row" style="margin-top:12px;">
-          <input type="file" id="importFile" accept=".json" onchange="validateImport(event)" />
-          <button onclick="exportCSV()">Export CSV Keuangan</button>
-        </div>
-        <div id="importPreview" class="muted" style="margin-top:8px;"></div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <nav class="bottom">
-    <button class="active" onclick="openTab('dash', this)">Dash</button>
-    <button onclick="openTab('finance', this)">Uang</button>
-    <button onclick="openTab('stock', this)">Stok</button>
-    <button onclick="openTab('time', this)">Waktu</button>
-    <button onclick="openTab('settings', this)">Backup</button>
-  </nav>
+      <!-- PENGATURAN & BACKUP -->
+      <section id="tab-settings" class="tab">
+        <div class="card">
+          <h3>Keamanan PIN & Portabilitas</h3>
+          <div class="row">
+            <input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="Set PIN 4 digit (kosongkan untuk hapus)" />
+            <button class="primary" onclick="savePin()">Simpan PIN</button>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <input type="file" id="importFile" accept=".json" onchange="validateImport(event)" />
+            <button onclick="exportCSV()">Export CSV Keuangan</button>
+          </div>
+          <div id="importPreview" class="muted" style="margin-top:8px;"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom">
+      <button class="active" onclick="openTab('dash', this)">Dash</button>
+      <button onclick="openTab('finance', this)">Uang</button>
+      <button onclick="openTab('stock', this)">Stok</button>
+      <button onclick="openTab('time', this)">Waktu</button>
+      <button onclick="openTab('settings', this)">Backup</button>
+    </nav>
+  </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
+    /* ===== INISIALISASI PARTIKEL & SPLASH SCREEN ===== */
+    function initSplash() {
+      const container = document.getElementById("splashParticles");
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = Math.random() * 100 + "vw";
+        const size = 3 + Math.random() * 5;
+        p.style.width = size + "px";
+        p.style.height = size + "px";
+        p.style.animationDuration = (3.5 + Math.random() * 4.5) + "s";
+        p.style.animationDelay = (Math.random() * 2.5) + "s";
+        container.appendChild(p);
+      }
+
+      const bar = document.getElementById("splashBar");
+      const status = document.getElementById("splashStatus");
+      const steps = [
+        { p: 28, t: "Menyiapkan database lokal..." },
+        { p: 62, t: "Sinkronisasi stok & keuangan..." },
+        { p: 90, t: "Memuat antarmuka KosTrack..." },
+        { p: 100, t: "Siap digunakan!" }
+      ];
+
+      let idx = 0;
+      const timer = setInterval(() => {
+        if (idx < steps.length) {
+          bar.style.width = steps[idx].p + "%";
+          status.textContent = steps[idx].t;
+          idx++;
+        } else {
+          clearInterval(timer);
+          setTimeout(() => {
+            document.getElementById("splashScreen").classList.add("hide");
+            document.getElementById("appShell").classList.add("ready");
+            if (state.pin) document.getElementById("lockScreen").style.display = "grid";
+          }, 320);
+        }
+      }, 480);
+    }
+
     const KEY = "kostrack_hub_v1";
     const SNAP_KEY = "kostrack_hub_snaps_v1";
     let soundOn = true;
@@ -668,8 +914,8 @@
       renderTime();
     }
 
-    if (state.pin) document.getElementById("lockScreen").style.display = "grid";
     renderAll();
+    initSplash();
   </script>
 </body>
 </html>
