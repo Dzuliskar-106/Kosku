@@ -7,7 +7,8 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
 
     steps:
       - name: Checkout Repository
@@ -17,18 +18,32 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: temurin
+          java-version: 17
 
       - name: Setup Android SDK
+        id: sdk
+        continue-on-error: true
         uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: 34.0.0
+          cache: true
+
+      - name: Verify Android SDK Fallback
+        if: steps.sdk.outcome != 'success'
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" || true
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci || npm install
 
       - name: Add Android Platform & Sync
         run: |
@@ -42,10 +57,11 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: KosTrack-Hub-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
