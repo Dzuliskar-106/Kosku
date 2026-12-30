@@ -43,12 +43,65 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
-      - name: Add Android Platform & Sync
+      - name: Generate App Icon Automatically
+        run: |
+          mkdir -p assets
+          cat << 'EOF' > assets/icon.svg
+          <svg viewBox="0 0 256 256" width="1024" height="1024" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#13294b" />
+                <stop offset="100%" stop-color="#070d19" />
+              </linearGradient>
+              <linearGradient id="roofGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00f2ff" />
+                <stop offset="100%" stop-color="#0088ff" />
+              </linearGradient>
+              <linearGradient id="wallLeft" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2c446b" />
+                <stop offset="100%" stop-color="#17253d" />
+              </linearGradient>
+              <linearGradient id="wallRight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1d3050" />
+                <stop offset="100%" stop-color="#0f1b30" />
+              </linearGradient>
+              <linearGradient id="winGlow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffe08a" />
+                <stop offset="100%" stop-color="#ff9f1c" />
+              </linearGradient>
+            </defs>
+            <rect width="256" height="256" fill="url(#bgGrad)" />
+            <polygon points="128,214 38,164 128,116 218,164" fill="#101d33" stroke="#00f2ff" stroke-opacity="0.45" stroke-width="2" />
+            <polygon points="62,154 128,190 128,142 62,106" fill="url(#wallLeft)" stroke="#00f2ff" stroke-opacity="0.35" stroke-width="1.5" />
+            <polygon points="128,190 194,154 194,106 128,142" fill="url(#wallRight)" stroke="#00f2ff" stroke-opacity="0.35" stroke-width="1.5" />
+            <polygon points="68,104 128,137 128,96 68,63" fill="url(#wallLeft)" stroke="#00f2ff" stroke-opacity="0.5" stroke-width="1.5" />
+            <polygon points="128,137 188,104 188,63 128,96" fill="url(#wallRight)" stroke="#00f2ff" stroke-opacity="0.5" stroke-width="1.5" />
+            <polygon points="128,32 54,72 128,112 202,72" fill="url(#roofGrad)" fill-opacity="0.28" stroke="#00f2ff" stroke-width="3" />
+            <polygon points="128,44 74,73 128,102 182,73" fill="#0d223d" stroke="#7cf8ff" stroke-opacity="0.7" stroke-width="1.5" />
+            <polygon points="78,118 96,128 96,144 78,134" fill="url(#winGlow)" />
+            <polygon points="103,132 121,142 121,158 103,148" fill="url(#winGlow)" />
+            <polygon points="135,142 153,132 153,148 135,158" fill="url(#winGlow)" />
+            <polygon points="160,128 178,118 178,134 160,144" fill="url(#winGlow)" />
+            <polygon points="82,81 116,100 116,116 82,97" fill="url(#winGlow)" fill-opacity="0.9" />
+            <polyline points="42,196 86,174 124,186 178,148 212,124" fill="none" stroke="#00f2ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="200,122 218,120 212,138" fill="#00f2ff" />
+          </svg>
+          EOF
+          npm install --no-save sharp
+          node -e "const sharp = require('sharp'); sharp('assets/icon.svg').resize(1024, 1024).png().toFile('assets/icon.png').then(() => console.log('icon.png ready'));"
+
+      - name: Add Android Platform
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          npx cap sync android
+
+      - name: Apply Icon to Android APK
+        run: |
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0a0f1c' --splashBackgroundColor '#0a0f1c'
+
+      - name: Sync Capacitor
+        run: npx cap sync android
 
       - name: Grant Execute Permission for gradlew
         run: chmod +x android/gradlew
