@@ -33,7 +33,7 @@
       background: radial-gradient(circle at 80% 0%, rgba(0,242,255,0.14), transparent 45%), var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
 
     /* ===== SPLASH SCREEN / ANIMASI INTRO ===== */
@@ -48,11 +48,10 @@
       justify-content: center;
       padding: 24px;
       overflow: hidden;
-      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
     }
     #splashScreen.hide {
       opacity: 0;
-      transform: scale(1.08);
       visibility: hidden;
       pointer-events: none;
     }
@@ -138,6 +137,7 @@
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.7), 0 0 28px rgba(0, 242, 255, 0.32);
       animation: floatGentle 3s ease-in-out infinite;
       background: #091324;
+      overflow: hidden;
     }
     @keyframes floatGentle {
       0%, 100% { transform: translateY(0px); }
@@ -196,14 +196,13 @@
       animation: textFadeUp 0.5s ease 0.7s forwards;
     }
 
+    /* Tidak memakai transform agar fixed navbar tetap menempel di bawah layar */
     #appShell {
       opacity: 0;
-      transform: translateY(12px);
-      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.5s ease;
     }
     #appShell.ready {
       opacity: 1;
-      transform: translateY(0);
     }
 
     /* ===== UI UTAMA ===== */
@@ -212,7 +211,7 @@
       top: 0;
       z-index: 20;
       backdrop-filter: blur(12px);
-      background: rgba(10, 15, 28, 0.9);
+      background: rgba(10, 15, 28, 0.92);
       border-bottom: 1px solid var(--line);
       padding: 10px 12px;
       display: flex;
@@ -223,7 +222,7 @@
 
     .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px;
+      width: 40px; height: 40px; border-radius: 12px;
       overflow: hidden;
       border: 1px solid rgba(0, 242, 255, 0.65);
       box-shadow: 0 0 14px rgba(0, 242, 255, 0.25);
@@ -255,14 +254,14 @@
     button.danger { border-color: rgba(255,77,109,0.5); color: #ff8ca0; }
 
     main { max-width: 1060px; margin: 0 auto; padding: 14px; }
-    .tab { display: none; animation: tabIn 0.28s ease; }
+    .tab { display: none; animation: tabIn 0.25s ease; }
     .tab.active { display: block; }
     @keyframes tabIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
     .card {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -301,17 +300,20 @@
       flex-wrap: wrap;
     }
 
+    /* ===== BOTTOM NAVBAR FIXED DI PALING BAWAH LAYAR ===== */
     nav.bottom {
       position: fixed;
-      left: 0; right: 0; bottom: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
-      z-index: 25;
-      background: rgba(10, 15, 28, 0.96);
-      backdrop-filter: blur(12px);
+      z-index: 40;
+      background: rgba(10, 15, 28, 0.98);
+      backdrop-filter: blur(14px);
       border-top: 1px solid var(--line);
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
       gap: 4px;
     }
     nav.bottom button {
@@ -337,7 +339,7 @@
       position: fixed;
       right: 14px;
       bottom: calc(84px + env(safe-area-inset-bottom));
-      z-index: 50;
+      z-index: 60;
       background: #0f203d;
       border: 1px solid var(--cyan);
       color: var(--text);
@@ -365,7 +367,7 @@
   </style>
 </head>
 <body>
-  <!-- TEMPLATE LOGO ISOMETRIC 3D (REUSABLE) -->
+  <!-- TEMPLATE LOGO ISOMETRIC 3D -->
   <template id="kosLogoTemplate">
     <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
@@ -391,24 +393,18 @@
         </linearGradient>
       </defs>
       <rect width="256" height="256" rx="44" fill="url(#bgGrad)" />
-      <!-- Base Isometric Platform -->
       <polygon points="128,214 38,164 128,116 218,164" fill="#101d33" stroke="#00f2ff" stroke-opacity="0.45" stroke-width="2" />
-      <!-- Lower Floor Left & Right -->
       <polygon points="62,154 128,190 128,142 62,106" fill="url(#wallLeft)" stroke="#00f2ff" stroke-opacity="0.35" stroke-width="1.5" />
       <polygon points="128,190 194,154 194,106 128,142" fill="url(#wallRight)" stroke="#00f2ff" stroke-opacity="0.35" stroke-width="1.5" />
-      <!-- Upper Floor Left & Right -->
       <polygon points="68,104 128,137 128,96 68,63" fill="url(#wallLeft)" stroke="#00f2ff" stroke-opacity="0.5" stroke-width="1.5" />
       <polygon points="128,137 188,104 188,63 128,96" fill="url(#wallRight)" stroke="#00f2ff" stroke-opacity="0.5" stroke-width="1.5" />
-      <!-- Isometric Roof -->
       <polygon points="128,32 54,72 128,112 202,72" fill="url(#roofGrad)" fill-opacity="0.28" stroke="#00f2ff" stroke-width="3" />
       <polygon points="128,44 74,73 128,102 182,73" fill="#0d223d" stroke="#7cf8ff" stroke-opacity="0.7" stroke-width="1.5" />
-      <!-- Windows -->
       <polygon points="78,118 96,128 96,144 78,134" fill="url(#winGlow)" />
       <polygon points="103,132 121,142 121,158 103,148" fill="url(#winGlow)" />
       <polygon points="135,142 153,132 153,148 135,158" fill="url(#winGlow)" />
       <polygon points="160,128 178,118 178,134 160,144" fill="url(#winGlow)" />
       <polygon points="82,81 116,100 116,116 82,97" fill="url(#winGlow)" fill-opacity="0.9" />
-      <!-- Neon Chart Accent -->
       <polyline points="42,196 86,174 124,186 178,148 212,124" fill="none" stroke="#00f2ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
       <polygon points="200,122 218,120 212,138" fill="#00f2ff" />
     </svg>
@@ -609,20 +605,20 @@
         </div>
       </section>
     </main>
-
-    <nav class="bottom">
-      <button class="active" onclick="openTab('dash', this)">Dash</button>
-      <button onclick="openTab('finance', this)">Uang</button>
-      <button onclick="openTab('stock', this)">Stok</button>
-      <button onclick="openTab('time', this)">Waktu</button>
-      <button onclick="openTab('settings', this)">Backup</button>
-    </nav>
   </div>
+
+  <!-- BOTTOM NAV DIPINDAHKAN KE LUAR #appShell AGAR SELALU NEMPEL DI PALING BAWAH -->
+  <nav class="bottom">
+    <button class="active" onclick="openTab('dash', this)">Dash</button>
+    <button onclick="openTab('finance', this)">Uang</button>
+    <button onclick="openTab('stock', this)">Stok</button>
+    <button onclick="openTab('time', this)">Waktu</button>
+    <button onclick="openTab('settings', this)">Backup</button>
+  </nav>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    /* ===== PASANG LOGO SVG KE SPLASH, HEADER & FAVICON ===== */
     function mountLogos() {
       const tpl = document.getElementById("kosLogoTemplate");
       if (!tpl) return;
@@ -640,7 +636,6 @@
       }
     }
 
-    /* ===== INISIALISASI PARTIKEL & SPLASH SCREEN ===== */
     function initSplash() {
       const container = document.getElementById("splashParticles");
       for (let i = 0; i < 18; i++) {
@@ -779,6 +774,7 @@
       document.getElementById("tab-" + name).classList.add("active");
       document.querySelectorAll("nav.bottom button").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function addFinance() {
